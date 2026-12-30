@@ -233,42 +233,62 @@ html::-webkit-scrollbar {
 </nav>
 
 <script>
-const dots = document.querySelectorAll('.scroll-dot');
-const projects = document.querySelectorAll('.grid > .project');
-const rows = [projects[0], projects[2], projects[4]];
+(() => {
+    const dots = [...document.querySelectorAll('.scroll-dot')];
+    const projects = [...document.querySelectorAll('.grid > .project')];
+    const rows = [projects[0], projects[2], projects[4]];
 
-function setActive(index) {
-    dots.forEach((dot, i) => {
-        dot.classList.toggle('active', i === index);
-    });
-}
+    function setActive(index) {
+        dots.forEach((dot, i) => {
+            dot.classList.toggle('active', i === index);
+            dot.setAttribute('aria-current', i === index ? 'true' : 'false');
+        });
+    }
 
-dots.forEach((dot, index) => {
-    dot.addEventListener('click', () => {
-        setActive(index);
+    function updateDots() {
+        let closest = Infinity;
+        let active = 0;
 
-        rows[index]?.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center'
+        rows.forEach((row, index) => {
+            if (!row) return;
+
+            const rect = row.getBoundingClientRect();
+            const center = rect.top + rect.height / 2;
+            const distance = Math.abs(center - window.innerHeight / 2);
+
+            if (distance < closest) {
+                closest = distance;
+                active = index;
+            }
+        });
+
+        setActive(active);
+    }
+
+    dots.forEach((dot, index) => {
+        dot.addEventListener('click', () => {
+            rows[index]?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center',
+                inline: 'nearest'
+            });
         });
     });
-});
 
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting &&
-            entry.intersectionRatio >= 0.6) {
-            const index = rows.indexOf(entry.target);
-            if (index !== -1) setActive(index);
-        }
+    document.addEventListener('scroll', updateDots, {
+        capture: true,
+        passive: true
     });
-}, {
-    threshold: [0.6, 0.8, 1]
-});
 
-rows.forEach(row => {
-    if (row) observer.observe(row);
-});
+    window.addEventListener('resize', updateDots);
+
+    function monitor() {
+        updateDots();
+        requestAnimationFrame(monitor);
+    }
+
+    monitor();
+})();
 </script>
 <body>
 <section class="work" aria-labelledby="selected-work-title">
