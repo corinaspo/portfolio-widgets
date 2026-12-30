@@ -96,6 +96,69 @@ body{margin:0;background:transparent;color:var(--ink);font-family:var(--sans);-w
 @media(max-width:620px){.work{padding:12px 4px 16px}.work-head{margin-bottom:16px}.grid{grid-template-columns:1fr;gap:12px}.project{padding:19px;min-height:190px}.project.feature{min-height:0}.project h2{font-size:25px}.metric{font-size:63px}.go{top:13px;right:13px;width:32px;height:32px;font-size:18px}.mababu .media{aspect-ratio:1.95}.training-stats strong{font-size:38px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}.project:hover,.project:focus-visible,.project:hover .preview{transform:none}}
 </style>
+    
+<style>
+.work-head {
+    display: none !important;
+}
+
+html {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+    display: none;
+}
+
+.work {
+    padding: 0 8px !important;
+}
+
+.grid {
+    gap: 20px 16px !important;
+    grid-auto-rows: calc(100dvh - 20px);
+}
+
+.project,
+.project.feature {
+    min-height: 0 !important;
+    height: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+}
+
+.grid::after {
+    content: "";
+    grid-column: 1 / -1;
+    height: 0;
+}
+
+@media (max-width: 620px) {
+    html {
+        scroll-snap-type: y proximity;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+        grid-auto-rows: auto;
+    }
+
+    .project,
+    .project.feature {
+        height: auto;
+        min-height: 260px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+</style>
+
 </head>
 <body>
 <section class="work" aria-labelledby="selected-work-title">
