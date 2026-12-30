@@ -233,10 +233,13 @@ html::-webkit-scrollbar {
 </nav>
 
 <script>
-(() => {
+document.addEventListener('DOMContentLoaded', () => {
+
     const dots = [...document.querySelectorAll('.scroll-dot')];
     const projects = [...document.querySelectorAll('.grid > .project')];
     const rows = [projects[0], projects[2], projects[4]];
+
+    if (rows.some(row => !row)) return;
 
     function setActive(index) {
         dots.forEach((dot, i) => {
@@ -245,16 +248,17 @@ html::-webkit-scrollbar {
         });
     }
 
+    function getPosition(row) {
+        return row.getBoundingClientRect().top + window.scrollY;
+    }
+
     function updateDots() {
-        let closest = Infinity;
+        const current = window.scrollY;
         let active = 0;
+        let closest = Infinity;
 
         rows.forEach((row, index) => {
-            if (!row) return;
-
-            const rect = row.getBoundingClientRect();
-            const center = rect.top + rect.height / 2;
-            const distance = Math.abs(center - window.innerHeight / 2);
+            const distance = Math.abs(getPosition(row) - current);
 
             if (distance < closest) {
                 closest = distance;
@@ -267,29 +271,23 @@ html::-webkit-scrollbar {
 
     dots.forEach((dot, index) => {
         dot.addEventListener('click', () => {
-            rows[index]?.scrollIntoView({
-                behavior: 'smooth',
-                block: 'center',
-                inline: 'nearest'
+            window.scrollTo({
+                top: getPosition(rows[index]),
+                behavior: 'smooth'
             });
         });
     });
 
-    document.addEventListener('scroll', updateDots, {
-        capture: true,
+    window.addEventListener('scroll', updateDots, {
         passive: true
     });
 
     window.addEventListener('resize', updateDots);
 
-    function monitor() {
-        updateDots();
-        requestAnimationFrame(monitor);
-    }
-
-    monitor();
-})();
+    updateDots();
+});
 </script>
+
 <body>
 <section class="work" aria-labelledby="selected-work-title">
   <header class="work-head">
